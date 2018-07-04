@@ -23,6 +23,15 @@ GO ;
 
 Запрос:
 ```sql
+DECLARE @table TABLE(
+  Key1 VARCHAR(10) NULL,
+  Key2 INT         NULL
+);
+
+INSERT INTO @table (Key1, Key2)
+VALUES
+  ('2222', NULL);
+
 -- OLD SCHOOL.
 SELECT *
 FROM @table as TempTable
