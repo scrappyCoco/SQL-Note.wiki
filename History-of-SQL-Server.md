@@ -1,5 +1,6 @@
-В целях аудита и восстановления цепочки событий зачастую полезно иметь историю изменения кода процедур и таблиц. Для решения этих задач имеется возможность создания DDL-триггеров, которые срабатывают при наступлении определенных событий.
-Список доступных событий:
+For audit purpose we have an ability to track all DDL code, that was submitted to SQL Server. To enable this feature we should create DDL-trigger on the database level.
+
+The tree of available DDL events:
 
 ALTER_SERVER_CONFIGURATION  
 DDL_EVENTS  
@@ -284,11 +285,11 @@ DDL_EVENTS
 
 
 
-Более подробную информацию можно посмотреть в [DDL Event Groups](https://docs.microsoft.com/en-us/sql/relational-databases/triggers/ddl-event-groups?view=sql-server-2017)
+More information about events is available there: [DDL Event Groups](https://docs.microsoft.com/en-us/sql/relational-databases/triggers/ddl-event-groups?view=sql-server-2017)
 
-С каждым событием приходит XML с подробными сведениями. Для каждого события есть специальные поля. Xsd можно посмотреть в [описании](http://schemas.microsoft.com/sqlserver/2006/11/eventdata/events.xsd)
+All information about event presented in xml, that we could get using **EVENTDATA()** function. For more information, please, checkout [XSD of EVENTDATA](https://schemas.microsoft.com/sqlserver/2006/11/eventdata/events.xsd)
 
-Чтобы начать фиксировать изменения, необходимо создать таблицу, в которой будет храниться все это добро и добавить DDL-триггер в нужную БД:
+Lets try to create it:
 ```sql
 CREATE TABLE dbo.DdlHistory
 (
@@ -338,15 +339,7 @@ BEGIN
 END
 ```
 
-Что бы так не мучиться с каждой новой БД, желательно создать одну таблицу в одной базе, в которую будут писаться изменения из всех баз. Триггер написать в базе model.
+To create this trigger in all new databases, you should to create DDL-trigger in the **model** database.
 
-После изменений кода таблица выглядит примерно следующим образом:
-<html>
-<body>
-<table border="1" style="border-collapse:collapse">
-<tr><th>DdlHistoryId</th><th>EventType</th><th>PostTime</th><th>LoginName</th><th>UserName</th><th>DatabaseName</th><th>SchemaName</th><th>ObjectName</th><th>ObjectType</th><th>Command</th></tr>
-<tr><td>1</td><td>CREATE_PROCEDURE</td><td>2019-06-29 19:31:33.407</td><td>WIN-LMQ6T6C3JGE\Administrator</td><td>dbo</td><td>AdventureWorks2016</td><td>dbo</td><td>myProc</td><td>PROCEDURE</td><td>CREATE PROCEDURE myProc<br/><br/>AS<br/><br/>    SELECT 1</td></tr>
-<tr><td>2</td><td>ALTER_PROCEDURE</td><td>2019-06-29 19:31:36.160</td><td>WIN-LMQ6T6C3JGE\Administrator</td><td>dbo</td><td>AdventureWorks2016</td><td>dbo</td><td>myProc</td><td>PROCEDURE</td><td>ALTER PROCEDURE myProc<br/><br/>AS<br/><br/>    SELECT 1 + 2</td></tr>
-<tr><td>3</td><td>ALTER_PROCEDURE</td><td>2019-06-29 19:31:38.760</td><td>WIN-LMQ6T6C3JGE\Administrator</td><td>dbo</td><td>AdventureWorks2016</td><td>dbo</td><td>myProc</td><td>PROCEDURE</td><td>ALTER PROCEDURE myProc<br/><br/>AS<br/><br/>    SELECT (1 + 2) * 3</td></tr></table>
-</body>
-</html>
+To compare changes I'm very suggest to use the DataGrip. To compare your should to select two changed cell of column ``Command`` and press CTRL+SHIFT+D
+![Code History](https://raw.githubusercontent.com/scrappyCoco/SQL-Note/master/Image/CodeHistory.png)
