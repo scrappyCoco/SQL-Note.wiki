@@ -1,4 +1,4 @@
-Let's imagine that we need to fetch 100 random rows from the table #Entities. One note: we can't use TABLESAMPLE.
+Let's imagine that we need to fetch 100 random rows from the table #Entities. One note: we can't use TABLESAMPLE; ABS(CHECKSUM(CAST(NEWID() AS CHAR(36)))) - is random number.
 
 Our code:
 ```sql
